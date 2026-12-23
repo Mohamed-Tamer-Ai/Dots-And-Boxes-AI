@@ -43,7 +43,9 @@
 
 ## 📌 1. نظرة عامة، توصيف المشكلة، وأهداف المشروع (Project Overview, Problem Statement & Objectives)
 
-$$\text{Immutable State} \rightarrow \text{Legal Actions \& Move Ordering} \rightarrow \text{Depth-Limited Minimax }(\alpha\text{-}\beta) \rightarrow \text{Heuristic Evaluation} \rightarrow \text{Optimal Move}$$
+```math
+\text{Immutable State} \rightarrow \text{Legal Actions + Move Ordering} \rightarrow \text{Depth-Limited Minimax }(\alpha\text{-}\beta) \rightarrow \text{Heuristic Evaluation} \rightarrow \text{Optimal Move}
+```
 
 ### 1.1 توصيف المشكلة البحثية في الذكاء الاصطناعي (Problem Statement)
 *تُمثل لعبة **Dots and Boxes** تحدياً كلاسيكياً في مجال البحث التنافسي (`Adversarial Search`) ونظرية الألعاب (`Game Theory`)؛ نظراً لخصائصها التفرعية وقواعد الأدوار المتتالية التي تجعل البحث الساذج غير عملي في الوقت الحقيقي:*
@@ -181,7 +183,14 @@ flowchart LR
 - إذا كان الدور لوكيل الذكاء الاصطناعي (`my_player`) $\leftarrow$ عقدة تعظيم (**`MAX Node`**) تختار القيمة الأعلى.
 - إذا انتقل الدور للخصم $\leftarrow$ عقدة تقليل (**`MIN Node`**) تفترض أن الخصم سيختار الحركة الأسوأ لنا (الأفضل له).
 
-$$V(s, d) = \begin{cases} \text{Utility}(s, p_{\text{AI}}) & \text{if } \text{is\_terminal}(s) \\ \text{Evaluate}(s, p_{\text{AI}}) & \text{if } d = 0 \\ \max_{a \in \text{Actions}(s)} V(\text{Result}(s, a), d - 1) & \text{if } \text{Player}(s) = p_{\text{AI}} \;\;(\text{MAX Node}) \\ \min_{a \in \text{Actions}(s)} V(\text{Result}(s, a), d - 1) & \text{if } \text{Player}(s) \neq p_{\text{AI}} \;\;(\text{MIN Node}) \end{cases}$$
+```math
+V(s, d) = \begin{cases}
+\text{Utility}(s, p_{\text{AI}}) & \text{if } \text{is\_terminal}(s) \\
+\text{Evaluate}(s, p_{\text{AI}}) & \text{if } d = 0 \\
+\max_{a \in \text{Actions}(s)} V(\text{Result}(s, a), d - 1) & \text{if } \text{Player}(s) = p_{\text{AI}} \;\;(\text{MAX Node}) \\
+\min_{a \in \text{Actions}(s)} V(\text{Result}(s, a), d - 1) & \text{if } \text{Player}(s) \neq p_{\text{AI}} \;\;(\text{MIN Node})
+\end{cases}
+```
 
 ```mermaid
 flowchart TD
@@ -217,7 +226,9 @@ flowchart TD
 ### 4.3 دالة التقييم الاستدلالية (`Heuristic Evaluation Function`)
 عند الوصول إلى حد العمق (`depth == 0`) في حالة غير نهائية، تُقدر الدالة `evaluate(game, state, player)` في [`ai/evaluation.py`](./ai/evaluation.py) جودة الموقف بوحدة **"الصناديق"** المتوافقة تماماً مع `game.utility()`:
 
-$$\text{Evaluate}(s, p) = \underbrace{\big(\text{Boxes}(p) - \text{Boxes}(3 - p)\big)}_{\text{Current Utility}} \;+\; \delta(s, p) \times 0.5 \times \underbrace{\text{CapturableBoxes}(s)}_{\text{Boxes with 3 Sides Drawn}}$$
+```math
+\text{Evaluate}(s, p) = \underbrace{\big(\text{Boxes}(p) - \text{Boxes}(3 - p)\big)}_{\text{Current Utility}} \;+\; \delta(s, p) \times 0.5 \times \underbrace{\text{CapturableBoxes}(s)}_{\text{Boxes with 3 Sides Drawn}}
+```
 
 حيث:
 - $\text{CapturableBoxes}(s)$: عدد الصناديق التي تحتوي حالياً على **$3$ أضلاع مرسومة** ويمكن للاعب صاحب الدور إغلاقها فوراً في الحركة القادمة (تُحسب حصرياً عبر واجهة `Game` بحساب مجموع الزيادات الفورية في `utility` عبر الحركات المتاحة).
